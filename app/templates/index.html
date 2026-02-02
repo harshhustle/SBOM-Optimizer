@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard | SBOM Optimizer{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+
+    <!-- Hero Header -->
+    <div class="mb-10 text-center">
+        <h1 class="text-4xl font-extrabold text-slate-900 tracking-tight sm:text-5xl mb-4">
+            Optimize Your Software Supply Chain
+        </h1>
+        <p class="text-lg text-slate-600 max-w-2xl mx-auto">
+            Scan your repositories to identify <span class="text-danger font-semibold">bloat</span>, detect <span
+                class="text-warning font-semibold">EOL packages</span>, and generate a lean, compliant SBOM.
+        </p>
+
+        <div class="mt-8">
+            <button onclick="document.getElementById('repo-modal').classList.remove('hidden')"
+                class="inline-flex items-center px-6 py-3 border border-transparent text-base font-medium rounded-lg shadow-sm text-white bg-accent hover:bg-emerald-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent transition-all transform hover:scale-105">
+                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                    stroke="currentColor" class="w-5 h-5 mr-2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+                </svg>
+                Add Repository
+            </button>
+        </div>
+    </div>
+
+    <!-- Quick Stats Tiles -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div class="bg-white overflow-hidden shadow rounded-lg border border-slate-100">
+            <div class="px-5 py-5 text-center">
+                <dt class="text-sm font-medium text-slate-500 truncate">Total Repositories</dt>
+                <dd class="mt-1 text-3xl font-semibold text-slate-900">0</dd>
+            </div>
+            <div class="bg-slate-50 px-5 py-3">
+                <div class="text-sm">
+                    <a href="#" class="font-medium text-accent hover:text-emerald-600">View all</a>
+                </div>
+            </div>
+        </div>
+        <div class="bg-white overflow-hidden shadow rounded-lg border border-slate-100">
+            <div class="px-5 py-5 text-center">
+                <dt class="text-sm font-medium text-slate-500 truncate">Optimized Dependencies</dt>
+                <dd class="mt-1 text-3xl font-semibold text-accent">--</dd>
+            </div>
+            <div class="bg-slate-50 px-5 py-3">
+                <div class="text-sm text-slate-500">Savings from last scans</div>
+            </div>
+        </div>
+        <div class="bg-white overflow-hidden shadow rounded-lg border border-slate-100">
+            <div class="px-5 py-5 text-center">
+                <dt class="text-sm font-medium text-slate-500 truncate">EOL Risks Detected</dt>
+                <dd class="mt-1 text-3xl font-semibold text-danger">--</dd>
+            </div>
+            <div class="bg-slate-50 px-5 py-3">
+                <div class="text-sm text-slate-500">Requires immediate attention</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Repository List Placeholder -->
+    <div class="bg-white shadow overflow-hidden sm:rounded-lg border border-slate-200">
+        <div class="px-4 py-5 sm:px-6 border-b border-slate-200 flex justify-between items-center">
+            <h3 class="text-lg leading-6 font-medium text-slate-900">Recent Scans</h3>
+        </div>
+
+        <div class="p-10 text-center text-slate-500">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5"
+                stroke="currentColor" class="w-12 h-12 mx-auto mb-3 text-slate-300">
+                <path stroke-linecap="round" stroke-linejoin="round"
+                    d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+            </svg>
+            <p>No repositories analyzed yet.</p>
+            <p class="text-sm mt-1">Add a repository to start optimizing.</p>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal (Hidden by default) -->
+<div id="repo-modal"
+    class="hidden fixed inset-0 bg-slate-900 bg-opacity-75 overflow-y-auto h-full w-full z-50 flex items-center justify-center p-4">
+    <div class="relative bg-white rounded-xl shadow-2xl max-w-md w-full border border-slate-200">
+        <!-- Close button path -->
+        <button onclick="document.getElementById('repo-modal').classList.add('hidden')"
+            class="absolute top-4 right-4 text-slate-400 hover:text-slate-600">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+
+        <div class="p-6">
+            <h3 class="text-xl font-bold text-slate-900 mb-2">Analyze Repository</h3>
+            <p class="text-sm text-slate-500 mb-6">Enter the URL of the Git repository you want to scan.</p>
+
+            <form id="scan-form" hx-post="/scan" hx-target="#repo-list" hx-indicator="#loading">
+                <div class="mb-4">
+                    <label class="block text-slate-700 text-sm font-bold mb-2" for="repo_url">
+                        Repository URL
+                    </label>
+                    <input
+                        class="appearance-none border border-slate-300 rounded-lg w-full py-3 px-4 text-slate-700 leading-tight focus:outline-none focus:ring-2 focus:ring-accent focus:border-transparent transition-all"
+                        id="repo_url" name="repo_url" type="text" placeholder="https://github.com/username/repo">
+                </div>
+
+                <div class="flex items-center justify-between gap-4 mt-6">
+                    <button type="button" onclick="document.getElementById('repo-modal').classList.add('hidden')"
+                        class="w-full bg-slate-100 hover:bg-slate-200 text-slate-800 font-semibold py-3 px-4 rounded-lg focus:outline-none focus:shadow-outline transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit"
+                        class="w-full bg-accent hover:bg-emerald-600 text-white font-semibold py-3 px-4 rounded-lg focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent transition-all shadow-lg shadow-emerald-500/30">
+                        Start Scan
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
